@@ -91,19 +91,20 @@ Testing uncovered a complete attack chain that required no valid credentials at 
 
 A single quote in the username field triggered a raw MySQL error, confirming unsanitized input. Submitting `admin'--` as the username bypassed authentication completely, with no valid credentials needed.
 
-![SQL syntax error](screenshots/fig01-sqli-error.png)
-*A single quote in the username field exposes a raw MySQL syntax error.*
+<img width="553" height="516" alt="Screenshot 2026-12-05 184050" src="https://github.com/user-attachments/assets/8fe6017a-6296-4bf4-8f55-3eada7b9fdd2" />
 
-![Auth bypass](screenshots/fig02-sqli-auth-bypass.png)
-*The `admin'--` payload logs in with no valid credentials.*
+A single quote in the username field exposes a raw MySQL syntax error.
 
-![Portal access](screenshots/fig03-portal-access.png)
-*Access granted — three downloadable, encrypted patient lab reports.*
+<img width="965" height="551" alt="login" src="https://github.com/user-attachments/assets/5cdc8395-08e0-4c16-ac14-0e81c9e826d1" />
 
-![Downloaded PDFs](screenshots/fig04-downloaded-pdfs.png)
-*All three encrypted PDFs downloaded for further analysis.*
+The `admin'--` payload logs in with no valid credentials.
 
-**Impact:** Any unauthenticated attacker can pull any patient's lab reports — a full breach of patient confidentiality.
+<img width="1857" height="821" alt="Screenshot 2026-12-01 165133" src="https://github.com/user-attachments/assets/955c92a9-13b0-4e76-b82c-971a09abe959" />
+Access granted — three downloadable, encrypted patient lab reports.
+
+<img width="801" height="448" alt="Screenshot 2026-12-01 200233" src="https://github.com/user-attachments/assets/f961a1aa-6122-4282-9994-d68711f1611a" />
+All three encrypted PDFs downloaded for further analysis.
+
 
 ---
 
@@ -112,33 +113,36 @@ A single quote in the username field triggered a raw MySQL error, confirming uns
 
 Two of three PDFs cracked instantly against a 100-word built-in list. The third resisted that list but fell within minutes to a larger 3,556-word dictionary via John the Ripper. All three were then decrypted with QPDF.
 
-![Report 1 cracked](screenshots/fig05-crack-report1.png)
-*`patient_report_1.pdf` cracked instantly → `123456`.*
+<img width="874" height="611" alt="Screenshot 2026-12-05 160519" src="https://github.com/user-attachments/assets/96936e3e-beed-4c0e-96c6-5d40cb04ee1e" />
+patient_report_1.pdf cracked instantly → 123456.
 
-![Report 2 cracked](screenshots/fig06-crack-report2.png)
-*`patient_report_2.pdf` cracked instantly → `password`.*
+<img width="1087" height="520" alt="Screenshot 2026-12-04 083849" src="https://github.com/user-attachments/assets/ec2dcd59-fbde-4403-917f-8dc8fd025473" />
+patient_report_2.pdf cracked instantly → password.
 
-![Report 3 resists built-in list](screenshots/fig07-report3-wordlist-fail.png)
-*`patient_report_3.pdf` survives the built-in 100-password list.*
+<img width="922" height="462" alt="Screenshot 2026-12-04 090710" src="https://github.com/user-attachments/assets/3f736f77-1723-4e09-b736-300e2acccdca" />
+patient_report_3.pdf survives the built-in 100-password list.
 
-![Report 3 cracked with larger list](screenshots/fig08-report3-cracked-jtr.png)
-*Escalating to a 3,556-word list cracks it → `!@#$%^&`.*
+<img width="1151" height="636" alt="Screenshot 2026-12-04 090616" src="https://github.com/user-attachments/assets/74b6b55f-e42e-4512-a29f-5fe41e78c598" />
+Escalating to a 3,556-word list cracks it → !@#$%^&.
 
-![QPDF decrypting all three](screenshots/fig09-qpdf-decrypt.png)
-*QPDF decrypts all three PDFs using the recovered passwords.*
+<img width="674" height="609" alt="report 1" src="https://github.com/user-attachments/assets/5445cb6a-478e-46de-a2ab-f5355d3ff1d5" />
+Result after cracking the password for patient_report_1
 
-**Proof of recovered contents** (patient name, ID and DOB redacted; results shown as proof of decryption):
+<img width="986" height="611" alt="Screenshot 2026-12-05 160551" src="https://github.com/user-attachments/assets/80b59fe8-bb9f-49d2-beae-01d0aaa57d43" />
 
-![Decrypted report 1](screenshots/fig10-decrypted-report1-dlamini-redacted.png)
-*Decrypted `patient_report_1.pdf` — Full Blood Count.*
+Result after cracking the password for patient_report_2
 
-![Decrypted report 2](screenshots/fig11-decrypted-report2-reddy-redacted.png)
-*Decrypted `patient_report_2.pdf` — Lipid Profile.*
+<img width="653" height="588" alt="report3" src="https://github.com/user-attachments/assets/aa7539bc-1e38-47ab-8e5a-967a974bb806" />
 
-![Decrypted report 3](screenshots/fig12-decrypted-report3-thompson-redacted.png)
-*Decrypted `patient_report_3.pdf` — the file that needed John the Ripper to crack.*
+Result after cracking the password for patient-report_3
 
-**Impact:** Encryption is only as strong as the password behind it — two files used top-100 dictionary passwords, the third fell to a small wordlist. The confidentiality control was effectively worthless.
+
+**Impact:** Encryption is only as strong as the password behind it — two files used top-100 dictionary passwords, the third fell to a small wordlist. 
+
+
+<img width="855" height="732" alt="Screenshot 2026-12-05 192428" src="https://github.com/user-attachments/assets/335b6c9f-2359-4b4b-9a61-48dfa1445ece" />
+<img width="880" height="715" alt="Screenshot 2026-12-05 191909" src="https://github.com/user-attachments/assets/0fda1f9b-67f1-4de8-aa59-e59eb679dc95" />
+QPDF decrypt all three pdf using the recovered password and also using ediftool against the decrypted pdfs.
 
 ---
 
@@ -151,8 +155,7 @@ Running ExifTool against the decrypted PDFs surfaced a `Comments` field on `pati
 
 That path was still publicly reachable, and it held a full SQL backup of the hospital's HR database: a `staff` table (30 records — name, role, department, contact info, national ID, salary) and a `shareholders` table (10 records — name, equity stake, share class).
 
-![ExifTool metadata leak](screenshots/fig13-exiftool-metadata-leak.png)
-*ExifTool reveals the internal comment disclosing the legacy backup path.*
+
 
 **Exposed data, summarized** (full record-level detail withheld from this public write-up):
 
